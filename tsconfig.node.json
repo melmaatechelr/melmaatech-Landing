@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "composite": true,
+    "tsBuildInfoFile": "./node_modules/.cache/node.tsbuildinfo",
     "target": "ES2022",
     "lib": [
       "ES2023"
@@ -20,6 +21,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "vite.config.ts"
+    "vite.config.ts", "scripts/public-files.json", "seo-pages.json", "src/lib/site.ts"
   ]
 }

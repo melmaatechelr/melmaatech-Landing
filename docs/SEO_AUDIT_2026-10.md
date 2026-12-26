@@ -1,3 +1,5 @@
+> Historical audit from October 2026. The current site uses www.melmaatech.in and the intake configured in `seo-pages.json`. Legacy hostnames have been omitted below.
+
 # Melmaa Tech SEO audit — 2026-10-02
 
 Scope: public routes present in this Vite/React repository, including the Industrial Training November 2026 page and its Sadhana ECET relationship. This is a code and local-build audit; production HTTP behavior, Search Console, analytics accounts and field Core Web Vitals cannot be observed from the repository.
@@ -12,7 +14,7 @@ Scope: public routes present in this Vite/React repository, including the Indust
 
 - **P0:** Corrected the www canonical host and page canonicals, removed fake aggregate review rating and other unsupported Organization markup, replaced the 2027 batch URL, added a permanent legacy redirect, generated static route HTML and a noindex 404, and removed catch-all hosting rewrites.
 - **P1:** Converted supplied posters to responsive WebP files (12.5 MB poster to about 752 KB at 1920×2880, plus 480/800/1280 widths; 2.09 MB Sadhana artwork to about 329 KB at 1024×1536, plus 480/768 widths). Added dimensions, `srcset`, descriptive filenames/alts, eager high-priority loading for the hero, and lazy loading for Sadhana. Mobile hero uses a dedicated 800px image source and places the poster before the text.
-- **P1:** Kept the Industrial Training page focused on Diploma / Full Stack Java with AI / November 2026; Sadhana section links to `https://ecet.melmaa.tech/` and describes ECET 2027 as a separate product benefit. Added visible, content-supported FAQs but no FAQ schema.
+- **P1:** Kept the Industrial Training page focused on Diploma / Full Stack Java with AI / November 2026; Sadhana section links to `the former ECET site` and describes ECET 2027 as a separate product benefit. Added visible, content-supported FAQs but no FAQ schema.
 - **P1:** Disabled blanket Vite `public` copying and added an explicit allowlist for 16 needed assets and five public metadata/hosting files. Build now contains 43 files totaling about 7.8 MB rather than copying 6,310 files / about 475 MB from `public/assets`.
 - **P2:** Added crawlable anchor navigation, corrected section navigation from inner routes, improved page descriptions, removed hard-coded unverified student/course/success counters and company claims. Fixed contact and careers submission messaging to create a user-reviewed email draft; fixed footer email action and removed inert privacy/terms/cookie anchors and the fake newsletter form.
 - **P2:** Added visible breadcrumbs and matching BreadcrumbList JSON-LD on training routes, Course JSON-LD on the program detail page, Organization and WebSite JSON-LD at root, www sitemap and robots file. Job listings and education-initiative logo artwork remain owner-verification items before deployment.
@@ -47,7 +49,7 @@ Each check is assigned exactly one status: **PASS**, **FAIL**, **NEEDS REVIEW**,
 
 ### 4. Canonicalization
 
-13. **PASS** — Root canonical uses `https://www.melmaa.tech/`.
+13. **PASS** — Root canonical uses `the former site root`.
 14. **PASS** — Static HTML routes receive matching absolute canonicals.
 15. **PASS** — Runtime metadata helper removes/restores canonical during client navigation.
 16. **NEEDS REVIEW** — Confirm one canonical in live response and rendered document.
@@ -117,7 +119,7 @@ Each check is assigned exactly one status: **PASS**, **FAIL**, **NEEDS REVIEW**,
 
 ### 14. External links
 
-53. **PASS** — Sadhana ECET CTA targets the supplied `ecet.melmaa.tech` property.
+53. **PASS** — Sadhana ECET CTA targets the supplied `former ECET` property.
 54. **PASS** — New-tab Sadhana links use `rel="noopener noreferrer"`.
 55. **NEEDS REVIEW** — Verify Sadhana, social, maps, booking and partner destinations remain live.
 56. **NEEDS REVIEW** — Verify logo artwork shown on the training pages is authorized/accurate.
@@ -262,7 +264,7 @@ Each check is assigned exactly one status: **PASS**, **FAIL**, **NEEDS REVIEW**,
 - [ ] Review changed files and the 128-point findings; confirm the facts marked for owner review.
 - [ ] Configure working form/newsletter intake or retain the clearly labeled email-draft behavior.
 - [ ] Publish production build and hosting redirects/rewrites.
-- [ ] Verify `https://www.melmaa.tech/`, Trainings and Industrial Training November 2026 on desktop and mobile.
+- [ ] Verify `the former site root`, Trainings and Industrial Training November 2026 on desktop and mobile.
 - [ ] Verify both posters, the Sadhana destination, phone CTA, canonical tags, page titles, schemas, sitemap and robots.
 - [ ] Verify legacy November 2027 redirect and apex-to-www redirect return one permanent hop.
 - [ ] Add/verify privacy, terms and cookie policies and analytics only with owner-approved content/configuration.

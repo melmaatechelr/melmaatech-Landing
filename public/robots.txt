@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://www.melmaa.tech/sitemap.xml
+Sitemap: https://www.melmaatech.in/sitemap.xml

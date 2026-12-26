@@ -1,0 +1,38 @@
+{
+  "publicFiles": [
+    "_redirects",
+    "robots.txt",
+    "sitemap.xml",
+    "site.webmanifest",
+    "browserconfig.xml"
+  ],
+  "publicAssets": [
+    "MelmaatechLogo.PNG",
+    "aboutbgm-640.webp",
+    "shaikcharuk-512.webp",
+    "melmaa-logo-240.webp",
+    "icon-192.png",
+    "icon-512.png",
+    "training-collage-480.webp",
+    "training-collage-800.webp",
+    "training-collage-1200.webp",
+    "education-initiatives-640.webp",
+    "education-initiatives-1280.webp",
+    "education-initiatives-1920.webp",
+    "crr1-640.webp",
+    "crr1-1280.webp",
+    "crr2-640.webp",
+    "crr2-1280.webp",
+    "crr3-640.webp",
+    "crr3-1280.webp",
+    "gud1-640.webp",
+    "gud1-1280.webp",
+    "sadhana.svg",
+    "ecet-icon.png",
+    "attendra-official.png",
+    "atspilot.svg",
+    "melmaa-social.png",
+    "training-social.png",
+    "platforms-social.png"
+  ]
+}

@@ -6,9 +6,19 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/copy-approved-public-files.mjs && node scripts/prerender-seo-pages.mjs",
-    "build:dev": "vite build --mode development",
+    "build:dev": "vite build --mode development && node scripts/copy-approved-public-files.mjs && node scripts/prerender-seo-pages.mjs",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
+    "test": "node --test tests/site.test.mjs",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test",
+    "images": "node scripts/optimize-images.mjs",
+    "site:assets": "node scripts/site-assets.mjs",
+    "seo:validate": "node scripts/seo-audit.mjs --mode=validate",
+    "seo:links": "node scripts/seo-audit.mjs --mode=links",
+    "seo:sitemap": "node scripts/seo-audit.mjs --mode=sitemap",
+    "seo:performance": "node scripts/seo-audit.mjs --mode=performance",
+    "seo:audit": "node scripts/seo-audit.mjs --mode=all"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
@@ -86,6 +96,7 @@
     "terser": "^5.43.1",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.0.1",
-    "vite": "^6.4.3"
+    "vite": "^6.4.3",
+    "sharp": "0.35.5"
   }
 }

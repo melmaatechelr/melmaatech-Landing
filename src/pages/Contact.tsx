@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import TrainingEnquiry from '@/components/TrainingEnquiry';
-import { getCalApi } from "@calcom/embed-react";
-import { useEffect } from "react";
+import { programs, industrialPath } from "@/lib/programs";
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import type * as z from 'zod';
+import { contactSchema, type Draft } from "@/lib/enquiries";
+import EnquiryReview from "@/components/EnquiryReview";
 import Header from '../components/layout/Header';
 import Footer from '../components/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,36 +17,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Send, 
-  Clock, 
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  Clock,
   MessageSquare,
   Users,
-  Headphones,
   Globe,
   Calendar,
   ArrowRight,
   Building2,
   Zap,
   Shield,
-  Award
+  Award,
+  Home,
+  ChevronRight
 } from "lucide-react";
 import { fadeInUp, staggerContainer, slideInLeft, slideInRight } from "@/lib/animations";
-import { applyPageMetadata } from "@/lib/seo";
-
-const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  phone: z.string().min(10, "Phone number must be at least 10 digits"),
-  company: z.string().optional(),
-  subject: z.string().min(5, "Subject must be at least 5 characters"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-  projectType: z.string().min(1, "Please select a project type"),
-  budget: z.string().min(1, "Please select a budget range"),
-});
+import { business } from "@/lib/site";
+import { trackEvent } from "@/lib/analytics";
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
@@ -53,27 +45,30 @@ const contactMethods = [
   {
     icon: Mail,
     title: "Email Us",
-    details: "support@melmaa.com",
+    details: business.email,
     description: "Send us an email anytime",
-    href: "mailto:support@melmaa.com",
+    href: `mailto:${business.email}`,
+    event: "email_click" as const,
     color: "from-blue-500 to-cyan-500",
     available: "24/7"
   },
   {
     icon: Phone,
     title: "Call Us",
-    details: "+91 7997280049",
+    details: business.phone,
     description: "Mon-Fri from 9am to 6pm",
-    href: "tel:+917997280049",
+    href: business.phoneHref,
+    event: "phone_click" as const,
     color: "from-green-500 to-emerald-500",
     available: "Business Hours"
   },
   {
     icon: MapPin,
     title: "Visit Us",
-    details: "3D-5-1/6, Western Street, Near LBC School",
-    description: "Eluru, West Godavari, AP, India",
-    href: "https://maps.app.goo.gl/9GxTZC8V6DE4WKvM6",
+    details: business.address.streetAddress,
+    description: `${business.address.addressLocality}, ${business.address.district}, ${business.address.addressRegion} ${business.address.postalCode}, ${business.address.countryName}`,
+    href: business.mapsUrl,
+    event: "cta_click" as const,
     color: "from-purple-500 to-pink-500",
     available: "By Appointment"
   },
@@ -82,7 +77,8 @@ const contactMethods = [
     title: "WhatsApp",
     details: "Chat with our team",
     description: "Send your questions to the team",
-    href: "https://wa.me/message/OOSBDBV3X7ZNM1",
+    href: business.whatsappUrl,
+    event: "whatsapp_click" as const,
     color: "from-orange-500 to-red-500",
     available: "Message Us"
   }
@@ -138,21 +134,9 @@ const officeHours = [
 ];
 
 const Contact = () => {
-  const [emailDraft, setEmailDraft] = useState<{body: string; href: string} | null>(null);
+  const [emailDraft, setEmailDraft] = useState<Draft | null>(null);
   const [searchParams] = useSearchParams();
-  const isTrainingEnquiry = searchParams.get("interest") === "industrial-training";
-  useEffect(() => applyPageMetadata({
-    title: "Contact Melmaa Tech | Eluru, Andhra Pradesh",
-    description: "Contact Melmaa Tech in Eluru, Andhra Pradesh about software development and digital solutions. Call +91 7997280049 or email support@melmaa.com.",
-    canonical: "https://www.melmaa.tech/contact",
-  }), []);
-
-  useEffect(() => {
-    (async function () {
-      const cal = await getCalApi({"namespace":"30min"});
-      cal("ui", {"hideEventTypeDetails":false,"layout":"month_view"});
-    })();
-  }, [])
+  const program = programs.find(item => item.id === searchParams.get("interest"));
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -168,7 +152,7 @@ const Contact = () => {
     },
   });
 
-  const onSubmit = async (data: ContactFormData) => {
+  const onSubmit = (data: ContactFormData) => {
     const body = [
       `Name: ${data.name}`,
       `Email: ${data.email}`,
@@ -180,22 +164,37 @@ const Contact = () => {
       "Message:",
       data.message,
     ].join("\n");
-    setEmailDraft({ body, href: `mailto:support@melmaa.com?subject=${encodeURIComponent(`Website enquiry: ${data.subject}`)}&body=${encodeURIComponent(body)}` });
+    setEmailDraft({ kind: "project", body, subject: "Website enquiry – " + data.subject, email: data.email });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flagship-page">
+    <div className="min-h-screen overflow-x-clip bg-gradient-to-br from-slate-50 via-white to-blue-50 flagship-page">
       <Header />
       
       <main id="main-content" tabIndex={-1}>
-      {isTrainingEnquiry ? <div className="container pt-32 pb-20"><Link to="/trainings/industrial-training-november-2026" className="inline-block mb-6 text-indigo-700 font-semibold">← Back to the November 2026 program</Link><h1 className="text-3xl sm:text-5xl mb-8">Industrial Training enquiry</h1><TrainingEnquiry /></div> : <>
+      {program ? (
+        <div className="container pt-32 pb-20">
+          <Link to={program.link ? industrialPath : "/trainings"} className="inline-block mb-6 text-indigo-700 font-semibold">
+            ← {program.link ? "Back to Industrial Training" : "All training programs"}
+          </Link>
+          <h1 className="text-3xl sm:text-5xl mb-8">{program.title}</h1>
+          <TrainingEnquiry key={program.id} program={program} />
+        </div>
+      ) : <>
       {/* Hero Section */}
-      <section className="pt-32 pb-20 relative overflow-hidden">
+      <section className="pt-28 pb-12 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
         <div className="container mx-auto px-4 relative z-10">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-500 mb-8 flex-wrap">
+            <Link to="/" className="flex items-center gap-1 hover:text-primary transition-colors">
+              <Home className="w-3.5 h-3.5" aria-hidden="true" />Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
+            <span aria-current="page" className="text-gray-800 font-medium">Contact</span>
+          </nav>
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             animate="animate"
             className="text-center max-w-4xl mx-auto"
           >
@@ -221,22 +220,22 @@ const Contact = () => {
               variants={fadeInUp}
               className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed"
             >
-              Ready to transform your business? Get in touch with our team and let's discuss 
-              how we can help you achieve your goals with cutting-edge technology solutions.
+              Tell us what you need, who will use it and when you want to launch. We’ll help you plan the next step.
             </motion.p>
+            <a href="#project-enquiry" className="hero-action bg-indigo-700 text-white hover:bg-indigo-800">Describe your project <ArrowRight size={18} /></a>
           </motion.div>
         </div>
       </section>
 
       {/* Contact Methods */}
-      <section className="py-20">
+      <section className="py-12">
         <div className="container mx-auto px-4">
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             whileInView="animate"
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-20"
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
             {contactMethods.map((method, index) => (
               <motion.a
@@ -245,11 +244,12 @@ const Contact = () => {
                 href={method.href}
                 target={method.href.startsWith('http') ? '_blank' : '_self'}
                 rel={method.href.startsWith('http') ? 'noopener noreferrer' : ''}
+                onClick={() => trackEvent(method.event, { location: "contact_cards", method: method.title })}
                 className="group block"
                 whileHover={{ y: -10 }}
               >
                 <Card className="h-full border-0 shadow-lg hover:shadow-2xl transition-all duration-500 bg-white/80 backdrop-blur-sm group-hover:bg-white">
-                  <CardContent className="p-8 text-center">
+                  <CardContent className="p-5 text-center break-words">
                     <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${method.color} flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300`}>
                       <method.icon className="w-8 h-8 text-white" />
                     </div>
@@ -278,14 +278,14 @@ const Contact = () => {
       </section>
 
       {/* Main Content */}
-      <section className="py-20">
+      <section id="project-enquiry" className="pb-20 pt-6">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-16 items-start">
+          <div className="grid lg:grid-cols-2 gap-10 items-start">
             
             {/* Contact Form */}
             <motion.div
               variants={slideInLeft}
-              initial="initial"
+              initial={false}
               whileInView="animate"
               viewport={{ once: true }}
             >
@@ -293,14 +293,14 @@ const Contact = () => {
                 <CardHeader className="pb-8">
                   <CardTitle className="text-2xl text-center">Tell Us About Your Project</CardTitle>
                   <CardDescription className="text-center">
-                    Fill out the form, then review and send it from your email app.
+                    Review your message before sending. You can also copy it into your email app.
                   </CardDescription>
                 </CardHeader>
                 
                 <CardContent>
                     <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onSubmit)} onChange={() => setEmailDraft(null)} className="space-y-6">
-                        <div className="grid md:grid-cols-2 gap-4">
+                      <form method="post" onSubmit={form.handleSubmit(onSubmit)} onChange={() => setEmailDraft(null)} className="space-y-6">
+                        <div className="grid sm:grid-cols-2 gap-4">
                           <FormField
                             control={form.control}
                             name="name"
@@ -433,14 +433,9 @@ const Contact = () => {
                           )}
                         />
                         
-                        <Button type="submit" className="w-full h-12 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-lg font-semibold">
-                          <Send className="w-5 h-5 mr-2" />Prepare email enquiry
-                        </Button>
-                        {emailDraft && <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-3">
-                          <p role="status" className="text-sm text-indigo-900">Your draft is ready. Open your email app to send it, or copy the text and email support@melmaa.com.</p>
-                          <Textarea aria-label="Prepared project enquiry" readOnly value={emailDraft.body} rows={8} />
-                          <Button asChild><a href={emailDraft.href}>Open email app</a></Button>
-                        </div>}
+                        {emailDraft ? <EnquiryReview draft={emailDraft} /> : <Button type="submit" className="w-full h-12 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-lg font-semibold">
+                          <Send className="w-5 h-5 mr-2" />Review enquiry
+                        </Button>}
                       </form>
                     </Form>
                 </CardContent>
@@ -450,7 +445,7 @@ const Contact = () => {
             {/* Additional Info */}
             <motion.div
               variants={slideInRight}
-              initial="initial"
+              initial={false}
               whileInView="animate"
               viewport={{ once: true }}
               className="space-y-8"
@@ -515,6 +510,7 @@ const Contact = () => {
                     data-cal-namespace="30min"
                     data-cal-link="melmaatech/30min"
                     data-cal-config='{"layout":"month_view"}'
+                    onClick={() => trackEvent("schedule_meeting_click", { location: "contact_quick_actions" })}
                   >
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
@@ -523,28 +519,24 @@ const Contact = () => {
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                   
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between"
-                    onClick={() => window.location.href = '/careers'}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Users className="w-4 h-4" />
-                      View Career Opportunities
-                    </div>
-                    <ArrowRight className="w-4 h-4" />
+                  <Button variant="outline" className="w-full justify-between" asChild>
+                    <Link to="/careers">
+                      <span className="flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        View Career Opportunities
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
                   </Button>
                   
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between"
-                    onClick={() => window.location.href = '/trainings'}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Building2 className="w-4 h-4" />
-                      Training Programs
-                    </div>
-                    <ArrowRight className="w-4 h-4" />
+                  <Button variant="outline" className="w-full justify-between" asChild>
+                    <Link to="/trainings">
+                      <span className="flex items-center gap-2">
+                        <Building2 className="w-4 h-4" />
+                        Training Programs
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>

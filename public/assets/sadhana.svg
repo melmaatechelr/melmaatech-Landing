@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Sadhana">
+  <!-- Brand kit icon-only mark: Deep Navy #0F172A + Emerald check #10B981 -->
+  <circle cx="64" cy="64" r="64" fill="#0F172A"/>
+  <text
+    x="64"
+    y="86"
+    text-anchor="middle"
+    dominant-baseline="auto"
+    font-family="Arial Black, Arial, Helvetica, sans-serif"
+    font-size="72"
+    font-weight="700"
+    fill="#FFFFFF"
+  >S</text>
+  <path
+    d="M40 76 L58 92 L96 48"
+    fill="none"
+    stroke="#10B981"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

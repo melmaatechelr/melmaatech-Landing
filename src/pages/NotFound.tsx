@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, ArrowLeft } from "lucide-react";
@@ -26,7 +26,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4">
+    <main id="main-content" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4">
       <div className="text-center max-w-md mx-auto">
         <div className="mb-8">
           <h1 className="text-8xl font-bold text-primary mb-4">404</h1>
@@ -36,7 +36,7 @@ const NotFound = () => {
           </p>
         </div>
         
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
           <Button
             onClick={() => window.history.back()}
             variant="outline"
@@ -47,15 +47,24 @@ const NotFound = () => {
           </Button>
           
           <Button
-            onClick={() => window.location.href = '/'}
+            asChild
             className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 touch-target focus-ring"
           >
-            <Home className="w-4 h-4 mr-2" />
-            Return Home
+            <Link to="/">
+              <Home className="w-4 h-4 mr-2" />
+              Return Home
+            </Link>
           </Button>
         </div>
+
+        <nav aria-label="Helpful links" className="flex flex-wrap justify-center gap-4 text-sm text-indigo-700">
+          <Link to="/trainings" className="hover:underline">Trainings</Link>
+          <Link to="/platforms" className="hover:underline">Our Platforms</Link>
+          <Link to="/careers" className="hover:underline">Careers</Link>
+          <Link to="/contact" className="hover:underline">Contact</Link>
+        </nav>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -1,108 +1,35 @@
+import { programs, enquiryPath, industrialBatch, industrialPath } from "@/lib/programs";
 import React from "react";
+import PlatformsSection from "@/components/sections/PlatformsSection";
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
 import Header from "../components/layout/Header";
 import Footer from "../components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { applyPageMetadata, applyStructuredData } from "@/lib/seo";
 import {
-  ArrowRight, BookOpen, Briefcase, Building2, Star,
-  GraduationCap, Users, Rocket, ChevronRight, Home,
+  ArrowRight, Building2, Star, GraduationCap, ChevronRight, Home,
   Clock, Monitor, Code2,
 } from "lucide-react";
 
 /* ─── ALL TRAINING PROGRAMS DATA ─── */
 const featuredPrograms = [
   {
-    id: "industrial-training-nov-2026",
-    title: "Industrial Training – November 2026",
+    id: "industrial-training",
+    title: "Industrial Training",
     subtitle: "Full Stack Java with AI",
-    badge: "November 2026",
+    badge: "Next batch · " + industrialBatch,
     icon: Building2,
     iconBg: "from-primary to-secondary",
     description:
       "6-month industry-oriented training for Diploma students. Covers Full Stack Java, databases, AI tools, real-time projects, career guidance, and placement support.",
     tags: ["6 Months", "Diploma Students", "Online & Offline"],
-    link: "/trainings/industrial-training-november-2026",
+    link: industrialPath,
     cta: "View Full Details",
-  },
-];
-
-const allPrograms = [
-  {
-    title: "Industrial Training",
-    icon: Building2,
-    iconBg: "from-primary to-secondary",
-    description:
-      "Bridge the gap between academia and industry with our immersive training programs. Gain exposure to real-world challenges and develop technical proficiency through expert-led mentorship.",
-    tags: ["Diploma Students"],
-    link: "/trainings/industrial-training-november-2026",
-    badge: "November 2026",
-  },
-  {
-    title: "IT Courses Training",
-    icon: BookOpen,
-    iconBg: "from-blue-500 to-blue-700",
-    description:
-      "Gain expertise in high-demand IT skills. We offer hands-on training in programming, web development, cloud computing, cybersecurity, and more — designed by industry experts.",
-    tags: ["Short-term"],
-  },
-  {
-    title: "Long-Term & Short-Term Internships",
-    icon: Briefcase,
-    iconBg: "from-green-500 to-green-700",
-    description:
-      "Enhance your resume with real-world experience. Work on live projects under professional mentorship and boost your career potential with our internship programs.",
-    tags: ["Live Projects", "Mentorship"],
-  },
-  {
-    title: "Campus Recruitment Training",
-    icon: GraduationCap,
-    iconBg: "from-orange-500 to-orange-700",
-    description:
-      "Ace your campus placements with comprehensive coaching in aptitude, technical subjects, group discussions, resume building, and interview preparation.",
-    tags: ["Placement", "Interview Prep"],
-  },
-  {
-    title: "Soft Skill Development",
-    icon: Users,
-    iconBg: "from-purple-500 to-purple-700",
-    description:
-      "Master communication, leadership, and teamwork. Our soft skills training empowers you with confidence, professionalism, and interpersonal effectiveness.",
-    tags: ["Communication", "Leadership"],
-  },
-  {
-    title: "Career Development Programs",
-    icon: Rocket,
-    iconBg: "from-pink-500 to-pink-700",
-    description:
-      "Beyond technical skills — portfolio development, interview preparation, soft skills, and real-world project experience to make you truly job-ready.",
-    tags: ["Portfolio", "Job-Ready"],
   },
 ];
 
 /* ─── PAGE COMPONENT ─── */
 const TrainingsPage: React.FC = () => {
-  useEffect(() => {
-    const restoreMetadata = applyPageMetadata({
-      title: "Training Programs for Students | Melmaa Tech",
-      description: "Explore Melmaa Tech training programs, including industrial training, IT courses, internships, campus recruitment and career development.",
-      canonical: "https://www.melmaa.tech/trainings",
-      image: "https://www.melmaa.tech/assets/live-og.png",
-    });
-    const restoreBreadcrumb = applyStructuredData("breadcrumb-schema", {
-      "@context": "https://schema.org", "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.melmaa.tech/" },
-        { "@type": "ListItem", position: 2, name: "Trainings", item: "https://www.melmaa.tech/trainings" },
-      ],
-    });
-    return () => {
-      restoreMetadata();
-      restoreBreadcrumb();
-    };
-  }, []);
 
   return (
     <div className="min-h-screen bg-white flagship-page">
@@ -129,13 +56,13 @@ const TrainingsPage: React.FC = () => {
                 Melmaa Tech Training Programs
               </span>
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-5 leading-tight">
-                Training &amp;{" "}
+                Our Training{" "}
                 <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                  Career Development
+                  Programs
                 </span>
               </h1>
               <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed mb-8">
-                At Melmaa Tech we empower students with industry-relevant training, hands-on projects, and real-world experience to launch and grow their tech careers.
+                Explore courses and internships in Eluru and online. Our next industrial training batch for diploma students starts in {industrialBatch}.
               </p>
             </div>
           </div>
@@ -148,7 +75,7 @@ const TrainingsPage: React.FC = () => {
               Featured Program
             </h2>
             <p className="text-center text-gray-500 mb-10 max-w-2xl mx-auto text-sm sm:text-base">
-              Learn about the program and ask our team for current enrollment details.
+              Ask about the joining date, fees and available places.
             </p>
 
             {featuredPrograms.map((prog) => (
@@ -188,7 +115,14 @@ const TrainingsPage: React.FC = () => {
 
                   {/* Right details panel */}
                   <div className="p-8 sm:p-10">
-                    <img src="/assets/melmaa-tech-industrial-training-nov-2025-may-2026.png" alt="Melmaa Tech Industrial Training Program, November 2025 to May 2026: student groups and trainer" width="2000" height="1600" loading="lazy" decoding="async" className="rounded-xl w-full h-auto mb-6" />
+                    <figure className="mb-6">
+                      <img src="/assets/training-collage-800.webp"
+                        srcSet="/assets/training-collage-480.webp 480w, /assets/training-collage-800.webp 800w, /assets/training-collage-1200.webp 1200w"
+                        sizes="(min-width: 768px) 370px, calc(100vw - 96px)"
+                        alt="Students and instructor from the November 2025 to May 2026 industrial training group"
+                        width="2000" height="1600" loading="lazy" decoding="async" className="rounded-xl w-full h-auto" />
+                      <figcaption className="mt-2 text-xs text-slate-600">Previous batch · November 2025 – May 2026</figcaption>
+                    </figure>
                     <h4 className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">Program Overview</h4>
                     <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-6">{prog.description}</p>
                     <ul className="space-y-2.5">
@@ -214,7 +148,7 @@ const TrainingsPage: React.FC = () => {
         </section>
 
         {/* ── ALL PROGRAMS GRID ── */}
-        <section className="py-14 sm:py-16 bg-white" aria-label="All training programs">
+        <section className="py-14 sm:py-16 bg-white" id="programs" aria-label="All training programs">
           <div className="container">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 text-center">
               All Training Programs
@@ -223,7 +157,7 @@ const TrainingsPage: React.FC = () => {
               Explore our full range of programs designed to build your skills, confidence, and career.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {allPrograms.map((prog) => (
+              {programs.map((prog) => (
                 <Card
                   key={prog.title}
                   className={`group relative overflow-hidden border hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${prog.link ? "border-primary/20" : "border-gray-100"}`}
@@ -260,7 +194,8 @@ const TrainingsPage: React.FC = () => {
                       </Link>
                     ) : (
                       <Link
-                        to="/contact"
+                        to={enquiryPath(prog.id)}
+                        aria-label={`Enquire about ${prog.title}`}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-primary transition-colors"
                       >
                         Enquire <ArrowRight className="w-4 h-4" />
@@ -273,16 +208,64 @@ const TrainingsPage: React.FC = () => {
           </div>
         </section>
 
+        <PlatformsSection />
+
+        {/* ── PROGRAM COMPARISON SUMMARY (AEO / QUICK SCAN) ── */}
+        <section className="py-12 sm:py-16 bg-slate-50 border-y border-slate-200/70" aria-labelledby="program-comparison-heading">
+          <div className="container max-w-5xl">
+            <h2 id="program-comparison-heading" className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 text-center">
+              Compare Our Training Programs
+            </h2>
+            <p className="text-center text-gray-600 mb-8 max-w-2xl mx-auto text-sm sm:text-base">
+              A quick overview of the six programs available through Melmaa Tech in Eluru and online.
+            </p>
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <table className="w-full text-left border-collapse text-sm">
+                <caption className="sr-only">Comparison of Melmaa Tech training programs, focus areas and enquiry links</caption>
+                <thead className="bg-slate-100 text-slate-800">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-semibold">Program</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Focus</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Highlights</th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-right">Next step</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/80">
+                  {programs.map((prog) => (
+                    <tr key={prog.id} className="hover:bg-slate-50/70">
+                      <th scope="row" className="px-4 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                        {prog.title}
+                      </th>
+                      <td className="px-4 py-3.5 text-slate-600 max-w-md">{prog.description}</td>
+                      <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap">{prog.tags.join(", ")}</td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <Link
+                          to={prog.link ?? enquiryPath(prog.id)}
+                          className="font-semibold text-indigo-700 hover:underline"
+                        >
+                          {prog.link ? "View details" : "Enquire"}
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         {/* ── APPROVALS BANNER ── */}
         <section className="py-10 sm:py-12 bg-gradient-to-b from-white to-gray-50" aria-label="Education and internship initiatives">
           <div className="container text-center">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-6">Education and Internship Initiatives</h2>
             <div className="flex justify-center items-center w-full max-w-5xl mx-auto px-4">
               <img
-                src="/assets/approved-by-banner.png"
-                alt="Education and internship initiative logos shown in the Melmaa Tech training program artwork"
+                src="/assets/education-initiatives-1280.webp"
+                srcSet="/assets/education-initiatives-640.webp 640w, /assets/education-initiatives-1280.webp 1280w, /assets/education-initiatives-1920.webp 1920w"
+                sizes="(min-width: 1024px) 992px, 92vw"
+                width="2161" height="728" loading="lazy" decoding="async"
+                alt="Education and internship initiative logos shown in the training program artwork"
                 className="w-full object-contain"
-                loading="lazy"
               />
             </div>
           </div>

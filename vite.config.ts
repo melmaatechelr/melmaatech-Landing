@@ -1,6 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import { publicFiles, publicAssets } from "./scripts/public-files.json";
+
+import { pages } from "./src/lib/site";
+
+const publicPaths = new Set([...publicFiles.map(file => "/" + file), ...publicAssets.map(file => "/assets/" + file)]);
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -23,7 +28,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-toast'],
+          ui: ['@radix-ui/react-dialog'],
           motion: ['framer-motion'],
           forms: ['react-hook-form', '@hookform/resolvers'],
         },
@@ -35,7 +40,27 @@ export default defineConfig({
   },
   plugins: [
     react(),
-  ].filter(Boolean),
+    {
+      name: "approved-public-files",
+      configurePreviewServer(server) {
+        // Use the same extensionless routes as the deployment rewrites.
+        server.middlewares.use((req, _res, next) => {
+          const pathname = req.url?.split("?")[0];
+          if (pathname !== "/" && pages.some(page => page.path === pathname)) {
+            req.url = pathname + "/index.html" + req.url!.slice(pathname!.length);
+          }
+          next();
+        });
+      },
+      configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+          const pathname = request.url?.split("?")[0];
+          if (pathname && publicPaths.has(pathname)) request.url = "/public" + request.url;
+          next();
+        });
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

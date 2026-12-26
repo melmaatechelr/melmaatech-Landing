@@ -3,6 +3,8 @@ import { Instagram, Linkedin, MessageCircle, Mail, Phone, MapPin, ArrowRight, He
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { business, industrialPath } from '@/lib/site';
+import { trackEvent } from '@/lib/analytics';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -10,19 +12,19 @@ const Footer = () => {
   const socialLinks = [
     {
       name: 'Instagram',
-      url: 'https://www.instagram.com/melmaatech?igsh=YmJwaHRiZHJrcXBt',
+      url: business.sameAs[1],
       icon: Instagram,
       color: 'hover:bg-pink-500 hover:text-white'
     },
     {
       name: 'LinkedIn',
-      url: 'https://in.linkedin.com/company/melmaa-tech',
+      url: business.sameAs[0],
       icon: Linkedin,
       color: 'hover:bg-blue-500 hover:text-white'
     },
     {
       name: 'WhatsApp',
-      url: 'https://wa.me/message/OOSBDBV3X7ZNM1',
+      url: business.whatsappUrl,
       icon: MessageCircle,
       color: 'hover:bg-green-500 hover:text-white'
     }
@@ -31,7 +33,9 @@ const Footer = () => {
   const quickLinks = [
     { name: 'About', href: '/#about' },
     { name: 'Services', href: '/#services' },
+    { name: 'Our Platforms', href: '/platforms' },
     { name: 'Trainings', href: '/trainings' },
+    { name: 'Industrial Training', href: industrialPath },
     { name: 'Careers', href: '/careers' },
     { name: 'Contact', href: '/contact' }
   ];
@@ -61,7 +65,7 @@ const Footer = () => {
             {/* Company Info */}
             <div className="lg:col-span-4 text-center lg:text-left">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
                 className="space-y-4 sm:space-y-6"
@@ -70,7 +74,7 @@ const Footer = () => {
                 <div className="flex items-center gap-3 justify-center lg:justify-start">
                   <div className="relative rounded-xl bg-white p-2">
                     <img 
-                      src="/assets/MelmaatechLogo.PNG" 
+                      src="/assets/melmaa-logo-240.webp" width="240" height="166"
                       alt="Melmaa Tech" 
                       className="h-16 sm:h-20 w-auto drop-shadow-lg"
                       loading="lazy"
@@ -81,8 +85,7 @@ const Footer = () => {
 
                 {/* Description */}
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                  Empowering businesses with cutting-edge software solutions, innovative technology, 
-                  and exceptional digital experiences that drive sustainable growth.
+                  Software development, digital design and practical technology training from Eluru, Andhra Pradesh.
                 </p>
 
                 {/* Contact Info */}
@@ -91,26 +94,35 @@ const Footer = () => {
                     <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                       <Mail className="w-4 h-4" />
                     </div>
-                    <a href="mailto:support@melmaa.com" className="hover:text-primary transition-colors">
-                      support@melmaa.com
+                    <a
+                      href={`mailto:${business.email}`}
+                      onClick={() => trackEvent("email_click", { location: "footer" })}
+                      className="hover:text-primary transition-colors"
+                    >
+                      {business.email}
                     </a>
                   </div>
                   <div className="flex items-center gap-3 text-slate-300 hover:text-secondary transition-colors group justify-center lg:justify-start">
                     <div className="p-2 rounded-lg bg-secondary/10 group-hover:bg-secondary/20 transition-colors">
                       <Phone className="w-4 h-4" />
                     </div>
-                    <a href="tel:+917997280049" className="hover:text-secondary transition-colors">
-                      +91 7997280049
+                    <a
+                      href={business.phoneHref}
+                      onClick={() => trackEvent("phone_click", { location: "footer" })}
+                      className="hover:text-secondary transition-colors"
+                    >
+                      {business.phone}
                     </a>
                   </div>
                   <div className="flex items-start gap-3 text-slate-300 justify-center lg:justify-start">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-primary/10 to-secondary/10 mt-0.5">
                       <MapPin className="w-4 h-4" />
                     </div>
-                    <span className="leading-relaxed text-sm sm:text-base">
-                      Eluru, West Godavari,<br />
-                      Andhra Pradesh, 534001, India
-                    </span>
+                    <address className="not-italic leading-relaxed text-sm sm:text-base">
+                      {business.address.streetAddress},<br />
+                      {business.address.addressLocality}, {business.address.district},<br />
+                      {business.address.addressRegion} {business.address.postalCode}, {business.address.countryName}
+                    </address>
                   </div>
                 </div>
 
@@ -123,6 +135,9 @@ const Footer = () => {
                       aria-label={`${social.name} (opens in a new tab)`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => {
+                        if (social.name === "WhatsApp") trackEvent("whatsapp_click", { location: "footer" });
+                      }}
                       className={`p-2 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 backdrop-blur-sm text-white ${social.color} transition-all duration-300 hover:scale-110 hover:shadow-lg min-w-[44px] min-h-[44px] flex items-center justify-center`}
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.95 }}
@@ -137,30 +152,20 @@ const Footer = () => {
             {/* Quick Links */}
             <div className="lg:col-span-2 text-center lg:text-left">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="space-y-4 sm:space-y-6"
               >
-                <h4 className="text-lg sm:text-xl font-bold text-white relative">
+                <h2 className="text-lg sm:text-xl font-bold text-white relative">
                   Quick Links
-                  <div className="absolute -bottom-2 left-1/2 lg:left-0 transform -translate-x-1/2 lg:translate-x-0 w-12 h-1 bg-gradient-to-r from-primary to-secondary rounded-full" />
-                </h4>
+                  <span className="absolute -bottom-2 left-1/2 lg:left-0 transform -translate-x-1/2 lg:translate-x-0 w-12 h-1 bg-gradient-to-r from-primary to-secondary rounded-full" />
+                </h2>
                 <ul className="space-y-2 sm:space-y-3">
                   {quickLinks.map((link) => (
                     <li key={link.name}>
                       <a
                         href={link.href}
-                        onClick={(e) => {
-                          if (link.href.startsWith('/#') && window.location.pathname === '/') {
-                            e.preventDefault();
-                            const sectionId = link.href.substring(2);
-                            const element = document.getElementById(sectionId);
-                            if (element) {
-                              element.scrollIntoView({ behavior: 'smooth' });
-                            }
-                          }
-                        }}
                         className="text-sm sm:text-base text-slate-300 hover:text-primary transition-all duration-300 flex items-center gap-2 group hover:translate-x-1 justify-center lg:justify-start"
                       >
                         <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0" />
@@ -175,24 +180,24 @@ const Footer = () => {
             {/* Services */}
             <div className="lg:col-span-3 text-center lg:text-left">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="space-y-4 sm:space-y-6"
               >
-                <h4 className="text-lg sm:text-xl font-bold text-white relative">
+                <h2 className="text-lg sm:text-xl font-bold text-white relative">
                   Our Services
-                  <div className="absolute -bottom-2 left-1/2 lg:left-0 transform -translate-x-1/2 lg:translate-x-0 w-12 h-1 bg-gradient-to-r from-secondary to-primary rounded-full" />
-                </h4>
+                  <span className="absolute -bottom-2 left-1/2 lg:left-0 transform -translate-x-1/2 lg:translate-x-0 w-12 h-1 bg-gradient-to-r from-secondary to-primary rounded-full" />
+                </h2>
                 <ul className="space-y-2 sm:space-y-3">
                   {services.map((service, index) => (
                     <li key={service.id}>
                       <motion.a
-                        href={`/#services`}
+                        href="/#services"
                         aria-label={service.name}
                         className="text-sm sm:text-base text-slate-300 hover:text-secondary transition-all duration-300 flex items-center gap-2 group justify-center lg:justify-start"
                         whileHover={{ x: 5 }}
-                        initial={{ opacity: 0, x: -20 }}
+                        initial={false}
                         whileInView={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.3, delay: index * 0.1 }}
                       >
@@ -208,28 +213,31 @@ const Footer = () => {
             {/* Newsletter */}
             <div className="lg:col-span-3 text-center lg:text-left">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="space-y-4 sm:space-y-6"
               >
-                <h4 className="text-lg sm:text-xl font-bold text-white relative">
+                <h2 className="text-lg sm:text-xl font-bold text-white relative">
                   Stay Connected
-                  <div className="absolute -bottom-2 left-1/2 lg:left-0 transform -translate-x-1/2 lg:translate-x-0 w-12 h-1 bg-gradient-to-r from-primary to-secondary rounded-full" />
-                </h4>
+                  <span className="absolute -bottom-2 left-1/2 lg:left-0 transform -translate-x-1/2 lg:translate-x-0 w-12 h-1 bg-gradient-to-r from-primary to-secondary rounded-full" />
+                </h2>
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                   Contact us for updates on our services, technology insights, and training programs.
                 </p>
                 <div className="space-y-3 sm:space-y-4">
-                  <div className="flex gap-2">
+                  <div className="flex justify-center lg:justify-start gap-2">
                     <Button asChild className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 px-4 min-h-[44px]">
-                      <a href="mailto:support@melmaa.com?subject=Melmaa%20Tech%20updates">
+                      <a
+                        href={`mailto:${business.email}?subject=Melmaa%20Tech%20updates`}
+                        onClick={() => trackEvent("email_click", { location: "footer_cta" })}
+                      >
                         <Mail className="w-4 h-4 mr-2" /> Email our team
                       </a>
                     </Button>
                   </div>
                   <p className="text-xs text-slate-400 flex items-center gap-2 justify-center lg:justify-start">
-                    <div className="w-2 h-2 rounded-full bg-green-400" />
+                    <span aria-hidden="true" className="w-2 h-2 rounded-full bg-green-400" />
                     Reach us directly by email.
                   </p>
                 </div>
@@ -246,11 +254,11 @@ const Footer = () => {
           <div className="flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4 text-center md:text-left">
             <motion.p 
               className="text-slate-300 text-xs sm:text-sm flex items-center gap-2 justify-center md:justify-start"
-              initial={{ opacity: 0 }}
+              initial={false}
               whileInView={{ opacity: 1 }}
               transition={{ duration: 0.6 }}
             >
-              © {currentYear} Melmaa Tech. Made with 
+              © <span suppressHydrationWarning>{currentYear}</span> Melmaa Tech. Made with
               <Heart className="w-3 h-3 sm:w-4 sm:h-4 text-red-400 animate-pulse mx-1" /> 
               in India. All rights reserved.
             </motion.p>

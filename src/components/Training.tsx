@@ -1,3 +1,5 @@
+import { shiftOrigin } from "@/lib/site";
+import { programs, enquiryPath } from "@/lib/programs";
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -8,8 +10,7 @@ import {
   Briefcase,
   Star,
   ChevronLeft,
-  ChevronRight,
-  Building2
+  ChevronRight
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -20,7 +21,7 @@ const trainingCategories = [
     icon: BookOpen,
     content: "Our fundamental courses provide a solid foundation in programming basics, web technologies, and software development methodologies. Perfect for beginners looking to start their tech journey.",
     features: [
-      "Java programming, & Python programming",
+      "Java and Python programming",
       "HTML, CSS, and JavaScript basics",
       "Introduction to Programming Concepts",
       "Web Development Fundamentals"
@@ -32,13 +33,13 @@ const trainingCategories = [
     icon: Briefcase,
     content: "Dive deeper into specialized areas like full-stack development, mobile app development, cloud services, and DevOps practices. Designed for those looking to enhance their existing technical skills.",
     features: [
-      "JAVA Full Stack & Python Full Stack",
+      "Full-stack development with Java or Python",
       "Full-Stack Development (React, Node.js)",
       "Mobile App Development",
       "Cloud Services (AWS, Azure)",
       "Cyber Security",
       ".NET Full Stack",
-      "Manual Testing  & Automated Testing"
+      "Manual and automated testing"
     ]
   },
   {
@@ -57,51 +58,21 @@ const trainingCategories = [
 
 const partnerInfo = {
   name: "ShiftEduTech",
-  description: "At Melmaa Tech We Aim to create  Techie's so we started ShiftEduTech wing to empower NextGen Techie's to build world class products.",
-  website: "https://shift.melmaa.tech/"
+  description: "ShiftEduTech is Melmaa Tech’s training division. Students practise programming, work on projects and prepare for technical interviews.",
+  website: shiftOrigin + "/"
 };
-
-const additionalPrograms = [
-  {
-    title: "Industrial Training",
-    icon: Building2,
-    description:
-      "Bridge the gap between academia and the industry with our immersive training programs. Gain exposure to real-world challenges and develop technical proficiency through expert-led mentorship.",
-    link: "/trainings/industrial-training-november-2026",
-    badge: "November 2026",
-  },
-  {
-    title: "IT Courses Training",
-    icon: BookOpen,
-    description:
-      "Gain expertise in high-demand IT skills with our structured courses. We offer hands-on training in programming, web development, cloud computing, cybersecurity, and more, designed by industry experts.",
-  },
-  {
-    title: "Long-Term & Short-Term Internships",
-    icon: Briefcase,
-    description:
-      "Enhance your resume with real-world experience. Work on live projects under professional mentorship, learn industry best practices, and boost your career potential with our internship programs.",
-  },
-  {
-    title: "Campus Recruitment Training",
-    icon: BookOpen,
-    description:
-      "Ace your campus placements with our specialized training. Get comprehensive coaching in aptitude, technical subjects, group discussions, resume building, and interview preparation.",
-  },
-  {
-    title: "Soft Skill Development",
-    icon: Star,
-    description:
-      "Master the art of communication, leadership, and teamwork. Our soft skills training empowers you with confidence, professionalism, and interpersonal effectiveness.",
-  }
-];
 
 const Training = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const images = ["crr1.jpg", "crr2.jpg", "crr3.jpg", "gud1.jpg"];
+  const slides = [
+    { file: "crr1", alt: "Instructor mentoring students in a classroom during Melmaa Tech training" },
+    { file: "crr2", alt: "Group photograph of students from a previous Melmaa Tech training batch" },
+    { file: "crr3", alt: "Students participating in an interactive technical training session" },
+    { file: "gud1", alt: "Campus training session conducted with engineering and diploma students" },
+  ];
 
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % images.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + images.length) % images.length);
+  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
 
   return (
     <>
@@ -121,7 +92,7 @@ const Training = () => {
               {/* Partner Info and Photos - Left Side */}
               <div className="bg-gradient-to-br from-white to-slate-50 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-xl border border-slate-100">
                 <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
-                  A Vision To Create The Next Generation of Techies
+                  Learning with ShiftEduTech
                 </h3>
                 <p className="text-sm sm:text-base text-slate-600 mb-4 sm:mb-6 leading-relaxed">
                   {partnerInfo.description}
@@ -130,12 +101,15 @@ const Training = () => {
                 {/* Image Slider */}
                 <div className="relative w-full aspect-video overflow-hidden rounded-lg sm:rounded-xl group">
                   <img
-                    src={`/assets/${images[currentSlide]}`}
-                    alt={`Training program showcase ${currentSlide + 1}`}
+                    src={`/assets/${slides[currentSlide].file}-640.webp`}
+                    srcSet={`/assets/${slides[currentSlide].file}-640.webp 640w, /assets/${slides[currentSlide].file}-1280.webp 1280w`}
+                    sizes="(min-width: 768px) 45vw, 90vw"
+                    alt={slides[currentSlide].alt}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
-                    width="600"
-                    height="400"
+                    decoding="async"
+                    width="1280"
+                    height="720"
                   />
 
                   {/* Previous Button */}
@@ -157,14 +131,17 @@ const Training = () => {
                   </button>
 
                   {/* Dots Navigation */}
-                  <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex gap-2">
-                    {images.map((_, idx) => (
+                  <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 flex">
+                    {slides.map((_, idx) => (
                       <button
                         key={idx}
                         onClick={() => setCurrentSlide(idx)}
-                        className={`w-3 h-3 rounded-full transition-all duration-300 ${idx === currentSlide ? 'bg-primary scale-125' : 'bg-gray-300 hover:bg-gray-400'}`}
+                        className="grid place-items-center h-9 w-9 rounded-full"
+                        aria-current={idx === currentSlide ? "true" : undefined}
                         aria-label={`Go to slide ${idx + 1}`}
-                      />
+                      >
+                        <span className={`w-3 h-3 rounded-full shadow ring-1 ring-white ${idx === currentSlide ? "bg-primary scale-110" : "bg-slate-200"}`} />
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -186,16 +163,15 @@ const Training = () => {
                   </h3>
 
                   <Tabs defaultValue="fundamentals" className="mb-4 sm:mb-6 lg:mb-8">
-                    <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 mb-3 sm:mb-4 lg:mb-6 h-auto">
+                    <TabsList className="grid w-full grid-cols-3 mb-3 sm:mb-4 lg:mb-6 h-auto">
                       {trainingCategories.map(category => (
                         <TabsTrigger
                           key={category.id}
                           value={category.id}
-                          className="flex items-center justify-center gap-2 p-2 sm:p-3 text-xs sm:text-sm whitespace-nowrap min-h-[44px]"
+                          className="flex items-center justify-center gap-1 px-1 py-2 text-xs xl:text-sm whitespace-normal min-h-[44px]"
                         >
-                          <category.icon className="w-4 h-4" />
-                          <span className="hidden sm:inline">{category.title}</span>
-                          <span className="sm:hidden">{category.title.split(' ')[0]}</span>
+                          <category.icon className="hidden xl:block w-4 h-4 shrink-0" />
+                          {category.title.split(' ')[0]}
                         </TabsTrigger>
                       ))}
                     </TabsList>
@@ -219,14 +195,14 @@ const Training = () => {
                     ))}
                   </Tabs>
 
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 lg:gap-4 mt-4 sm:mt-6 lg:mt-8">
+                  <div className="flex flex-col gap-3 mt-4 sm:mt-6 lg:mt-8">
                     <Button className="gap-2 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 min-h-[44px] text-sm sm:text-base" asChild>
                       <a href={partnerInfo.website} target="_blank" rel="noopener noreferrer">
                         Visit {partnerInfo.name} <ArrowRight size={16} />
                       </a>
                     </Button>
                     <Button variant="outline" className="gap-2 border-primary/30 hover:bg-primary/10 min-h-[44px] text-sm sm:text-base" asChild>
-                      <Link to="/contact?interest=industrial-training">Enquire about Industrial Training</Link>
+                      <Link to="/contact?interest=industrial-training">Ask about training</Link>
                     </Button>
                   </div>
                 </div>
@@ -241,10 +217,13 @@ const Training = () => {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-4 sm:mb-6">Education and Internship Initiatives</h2>
           <div className="flex justify-center items-center w-full max-w-5xl mx-auto px-4">
             <img
-              src="/assets/approved-by-banner.png"
-              alt="Education and internship initiative logos shown in the Melmaa Tech training program artwork"
-              className="w-full object-contain"
-            />
+              src="/assets/education-initiatives-1280.webp"
+                srcSet="/assets/education-initiatives-640.webp 640w, /assets/education-initiatives-1280.webp 1280w, /assets/education-initiatives-1920.webp 1920w"
+                sizes="(min-width: 1024px) 992px, 92vw"
+                width="2161" height="728" loading="lazy" decoding="async"
+                alt="Education and internship initiative logos shown in the training program artwork"
+                className="w-full object-contain"
+              />
           </div>
         </div>
       </section>
@@ -253,27 +232,27 @@ const Training = () => {
         <div className="container">
           <div className="text-center mb-12 sm:mb-16">
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 text-gray-800 px-4">
-              Our Specialized Programs
+              Our Training Programs
             </h2>
             <p className="text-base sm:text-lg text-gray-600 max-w-3xl mx-auto px-4">
               Expand your career potential with our diverse, industry-focused programs designed to equip you with practical skills.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
-            {additionalPrograms.map((program, index) => (
+            {programs.map((program, index) => (
               <Card key={index} className={`hover:shadow-lg transition-shadow relative overflow-hidden ${program.link ? 'border-primary/30 ring-1 ring-primary/10' : ''}`}>
                 {program.badge && (
                   <span className="absolute top-3 right-3 bg-gradient-to-r from-primary to-secondary text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide z-10">
                     {program.badge}
                   </span>
                 )}
-                <CardHeader className="flex flex-row items-center gap-3 sm:gap-4 p-4 sm:p-6">
+                <CardHeader className={`flex flex-row items-center gap-3 sm:gap-4 p-4 sm:p-6 ${program.badge ? "!pt-10" : ""}`}>
                   <program.icon className="w-6 h-6 sm:w-8 sm:h-8 text-primary flex-shrink-0" />
                   <CardTitle className="text-lg sm:text-xl font-semibold leading-tight">{program.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 sm:p-6 pt-0">
                   <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-4">{program.description}</p>
-                  {program.link && (
+                  {program.link ? (
                     <Link
                       to={program.link}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group"
@@ -281,6 +260,10 @@ const Training = () => {
                     >
                       View Details
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  ) : (
+                    <Link to={enquiryPath(program.id)} className="inline-flex items-center gap-2 font-semibold text-sm text-indigo-700" aria-label={`Enquire about ${program.title}`}>
+                      Enquire <ArrowRight size={16} />
                     </Link>
                   )}
                 </CardContent>

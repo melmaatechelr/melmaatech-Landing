@@ -1,10 +1,8 @@
-"use client";
-
 import React, { useState, useEffect } from 'react';
 import { getCalApi } from "@calcom/embed-react";
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, X, Sparkles, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,6 +11,7 @@ const navigation = [
   { name: 'Home', href: '#home' },
   { name: 'Services', href: '#services' },
   { name: 'About', href: '#about' },
+  { name: 'Our Platforms', href: '/platforms' },
   { name: 'Trainings', href: '/trainings' },
   { name: 'Careers', href: '/careers' },
   { name: 'Contact', href: '/contact' },
@@ -25,11 +24,53 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    (async function () {
-      const cal = await getCalApi({"namespace":"30min"});
-      cal("ui", {"hideEventTypeDetails":false,"layout":"month_view"});
-    })();
-  }, [])
+    // Defer loading the third-party Cal.com embed until user intent or browser idle
+    // so initial rendering, LCP, and main-thread responsiveness stay unobstructed.
+    let loaded = false;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+
+    const loadCal = () => {
+      if (loaded) return;
+      loaded = true;
+      cleanup();
+      void getCalApi({ namespace: "30min" }).then((cal) => {
+        cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
+      });
+    };
+
+    const onIntent = (event: Event) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.("[data-cal-link]")) loadCal();
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const cleanup = () => {
+      document.removeEventListener("pointerenter", onIntent, true);
+      document.removeEventListener("focusin", onIntent, true);
+      document.removeEventListener("click", onIntent, true);
+      if (idleId !== undefined && win.cancelIdleCallback) {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+
+    document.addEventListener("pointerenter", onIntent, true);
+    document.addEventListener("focusin", onIntent, true);
+    document.addEventListener("click", onIntent, true);
+
+    if (win.requestIdleCallback) {
+      idleId = win.requestIdleCallback(loadCal, { timeout: 4000 });
+    } else {
+      timerId = window.setTimeout(loadCal, 3500);
+    }
+
+    return cleanup;
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,100 +78,48 @@ export default function Header() {
     };
 
     const handleSectionChange = () => {
-      const sections = navigation.map(item => item.href.substring(1));
+      const sections = ["home", "services", "platforms", "about", "training", "programs"];
       const currentSection = sections.find(section => {
         const element = document.getElementById(section);
         if (element) {
           const rect = element.getBoundingClientRect();
-          return rect.top <= 100 && rect.bottom >= 100;
+          return rect.top <= 128 && rect.bottom >= 128;
         }
         return false;
       });
       
       if (currentSection) {
-        setActiveSection(currentSection);
+        setActiveSection(["training", "programs"].includes(currentSection) ? "training" : currentSection);
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    handleSectionChange();
+    window.addEventListener("resize", handleSectionChange);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('scroll', handleSectionChange);
     
     return () => {
+      window.removeEventListener('resize', handleSectionChange);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('scroll', handleSectionChange);
     };
   }, []);
 
-  const scrollToSection = (href: string) => {
-    // Handle different types of navigation
-    if (href.startsWith('/')) {
-      // Page navigation (careers, contact)
-      if (window.location.pathname !== href) {
-        window.location.href = href;
-      }
-    } else if (href.startsWith('#')) {
-      // Scroll to section on current page
-     const sectionId = href.substring(1);
-     
-     // Special handling for home section
-     if (sectionId === 'home') {
-       if (window.location.pathname !== '/') {
-         window.location.href = '/';
-       } else {
-         const element = document.getElementById('home');
-         if (element) {
-           element.scrollIntoView({ behavior: 'smooth' });
-         }
-       }
-       setMobileMenuOpen(false);
-       return;
-     }
-     
-      if (window.location.pathname === '/') {
-       const element = document.getElementById(sectionId);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      } else {
-        window.location.href = '/' + href;
-      }
-    } else {
-      // Handle section names without #
-      if (window.location.pathname === '/') {
-        const element = document.getElementById(href);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      } else {
-        window.location.href = '/' + href;
-      }
-    }
-    setMobileMenuOpen(false);
-  };
-
-  const sectionLink = (href: string) =>
-    href.startsWith("#") ? (window.location.pathname === "/" ? href : `/${href}`) : href;
-
-  const navigateToSection = (href: string) => {
-    if (href.startsWith("#") && window.location.pathname === "/") {
-      scrollToSection(href);
-      return;
-    }
-    setMobileMenuOpen(false);
-  };
+  const sectionLink = (href: string) => href.startsWith("#") ? "/" + href : href;
 
   const isNavActive = (href: string) => {
-    const pathname = window.location.pathname;
     if (href.startsWith('/')) {
-      return pathname === href || pathname.startsWith(`${href}/`);
+      return pathname === href || pathname.startsWith(`${href}/`) ||
+        (pathname === '/' && activeSection === 'platforms' && href === '/platforms') ||
+        (pathname === '/' && activeSection === 'training' && href === '/trainings');
     }
     return pathname === '/' && activeSection === href.substring(1);
   };
 
   return (
     <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
+      aria-label="Site header"
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
         isScrolled || pathname !== '/'
@@ -168,9 +157,9 @@ export default function Header() {
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="flex items-center justify-between h-16 sm:h-20 lg:h-24">
+        <div className="flex items-center justify-between h-16 sm:h-20 lg:h-20">
           {/* Enhanced Logo */}
-          <Link to="/" className="flex items-center group" aria-label="Melmaa Tech home">
+          <a href="/#home" className="flex items-center group" aria-label="Melmaa Tech home">
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -178,16 +167,16 @@ export default function Header() {
             >
               <div className="relative">
                 <img 
-                  src="/assets/MelmaatechLogo.PNG" 
+                  src="/assets/melmaa-logo-240.webp" width="240" height="166"
                   alt="Melmaa Tech - Software Development Company" 
-                  className="h-12 sm:h-16 lg:h-20 w-auto transition-all duration-300 group-hover:drop-shadow-2xl"
+                  className="h-12 sm:h-16 lg:h-16 w-auto transition-all duration-300 group-hover:drop-shadow-2xl"
                   loading="eager"
                 />
                 {/* Glow effect */}
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
               </div>
             </motion.div>
-          </Link>
+          </a>
 
           {/* Enhanced Desktop Navigation */}
           <nav className="hidden lg:flex items-center" role="navigation" aria-label="Main navigation">
@@ -196,21 +185,16 @@ export default function Header() {
                 <motion.a
                   key={item.name}
                   href={sectionLink(item.href)}
-                  onClick={(event) => {
-                    if (item.href.startsWith('#')) {
-                      if (window.location.pathname === "/") event.preventDefault();
-                      navigateToSection(item.href);
-                    }
-                  }}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "relative px-3 lg:px-4 py-2 rounded-lg lg:rounded-xl text-sm font-medium transition-all duration-300 overflow-hidden group min-h-[44px] flex items-center justify-center",
+                    "relative px-2.5 xl:px-4 py-2 rounded-lg lg:rounded-xl text-sm font-medium transition-all duration-300 overflow-hidden group min-h-[44px] flex items-center justify-center",
                     isNavActive(item.href)
                       ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
                       : "text-muted-foreground hover:text-foreground hover:bg-white/50"
                   )}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  initial={{ opacity: 0, y: -20 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: index * 0.1 }}
                   aria-current={isNavActive(item.href) ? 'page' : undefined}
@@ -286,7 +270,7 @@ export default function Header() {
                     {mobileMenuOpen ? (
                       <motion.div
                         key="close"
-                        initial={{ rotate: -90, opacity: 0 }}
+                        initial={false}
                         animate={{ rotate: 0, opacity: 1 }}
                         exit={{ rotate: 90, opacity: 0 }}
                         transition={{ duration: 0.2 }}
@@ -296,7 +280,7 @@ export default function Header() {
                     ) : (
                       <motion.div
                         key="menu"
-                        initial={{ rotate: 90, opacity: 0 }}
+                        initial={false}
                         animate={{ rotate: 0, opacity: 1 }}
                         exit={{ rotate: -90, opacity: 0 }}
                         transition={{ duration: 0.2 }}
@@ -309,16 +293,16 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent 
               side="right" 
-              className="w-72 sm:w-80 bg-gradient-to-br from-white via-white to-primary/5 backdrop-blur-xl border-l border-primary/10" 
+              className="overflow-y-auto w-72 sm:w-80 bg-gradient-to-br from-white via-white to-primary/5 backdrop-blur-xl border-l border-primary/10"
               aria-label="Mobile navigation menu"
             >
               <SheetTitle className="sr-only">Melmaa Tech navigation</SheetTitle>
-              <SheetDescription className="sr-only">Explore services, training programs, careers and contact information.</SheetDescription>
-              <div className="flex flex-col space-y-6 sm:space-y-8 mt-8 sm:mt-12">
+              <SheetDescription className="sr-only">Explore services, platforms, training programs, careers and contact information.</SheetDescription>
+              <div className="flex flex-col gap-2 mt-6">
                 {/* Mobile Logo */}
                 <div className="flex items-center gap-3 pb-4 sm:pb-6 border-b border-primary/10">
                   <img 
-                    src="/assets/MelmaatechLogo.PNG" 
+                    src="/assets/melmaa-logo-240.webp" width="240" height="166"
                     alt="Melmaa Tech Logo" 
                     className="h-10 sm:h-12 w-auto"
                   />
@@ -335,12 +319,7 @@ export default function Header() {
                   <motion.a
                     key={item.name}
                     href={sectionLink(item.href)}
-                    onClick={(event) => {
-                      if (item.href.startsWith('#')) {
-                        if (window.location.pathname === "/") event.preventDefault();
-                        navigateToSection(item.href);
-                      }
-                    }}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={cn(
                       "text-left px-4 sm:px-6 py-3 sm:py-4 rounded-lg sm:rounded-xl text-base sm:text-lg font-medium transition-all duration-300 group relative overflow-hidden min-h-[44px] flex items-center",
                       isNavActive(item.href)
@@ -360,7 +339,7 @@ export default function Header() {
                       layoutId={isNavActive(item.href) ? "activeTab" : undefined}
                     />
                     
-                    <span className="relative z-10 flex items-center justify-between">
+                    <span className="relative z-10 flex items-center justify-between gap-2">
                       {item.name}
                       {isNavActive(item.href) && (
                         <motion.div

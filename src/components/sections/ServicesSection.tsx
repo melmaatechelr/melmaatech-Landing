@@ -1,8 +1,5 @@
-"use client";
-
 import React, { useState } from 'react';
-import { getCalApi } from "@calcom/embed-react";
-import { useEffect } from "react";
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +52,7 @@ const services = [
     icon: Megaphone,
     title: "Digital Marketing",
     description: "We empower brands all over the world to create stronger connections with their customers and build lifelong loyalty.",
-    features: ["Branding", "Identify Traget Coustmer", "Strategy", "Add Makeing","Campaning"],
+    features: ["Branding", "Audience Research", "Strategy", "Ad Creation", "Campaign Management"],
     color: "from-orange-500 to-red-500",
     benefits: [
       "Personalization",
@@ -67,7 +64,7 @@ const services = [
 
   {
     icon: Palette,
-    title: "Logo Designing",
+    title: "Logo Design",
     description: "Crafting unique, memorable logos that capture your brand’s identity and leave a lasting impression.",
     features: ["Custom Logo Concepts", "Multiple Design Options", "Scalable Vector Formats", "Brand Consistency","Revisions & Refinements"],
     color: "from-pink-500 to-purple-500",
@@ -98,12 +95,6 @@ const services = [
 export default function ServicesSection() {
   const [selectedService, setSelectedService] = useState<number | null>(null);
   
-  useEffect(() => {
-    (async function () {
-      const cal = await getCalApi({"namespace":"30min"});
-      cal("ui", {"hideEventTypeDetails":false,"layout":"month_view"});
-    })();
-  }, [])
 
   const handleServiceClick = (index: number) => {
     setSelectedService(selectedService === index ? null : index);
@@ -114,7 +105,7 @@ export default function ServicesSection() {
       <div className="container mx-auto px-4">
         <motion.div
           variants={staggerContainer}
-          initial="initial"
+          initial={false}
           whileInView="animate"
           viewport={{ once: true }}
           className="text-center mb-12 sm:mb-16"
@@ -131,21 +122,20 @@ export default function ServicesSection() {
             variants={fadeInUp}
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 px-4"
           >
-            <span className="block sm:hidden">Development to Branding Under One Roof</span>
-            <span className="hidden sm:block">Everything from Development to Branding Under One Roof</span>
+            Everything from Development to Branding Under One Roof
           </motion.h2>
           
           <motion.p
             variants={fadeInUp}
             className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto px-4"
           >
-            We deliver cutting-edge software & branding solutions tailored to your business needs and objectives.
+            We deliver cutting-edge software &amp; branding solutions tailored to your business needs and objectives.
           </motion.p>
         </motion.div>
 
         <motion.div
           variants={staggerContainer}
-          initial="initial"
+          initial={false}
           whileInView="animate"
           viewport={{ once: true }}
           className="grid gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3"
@@ -191,6 +181,8 @@ export default function ServicesSection() {
                     <Button
                       variant="ghost"
                       onClick={() => handleServiceClick(index)}
+                      aria-expanded={selectedService === index}
+                      aria-label={`Key benefits of ${service.title}`}
                       className="w-full justify-between p-0 h-auto font-medium text-primary hover:text-primary/80 text-sm sm:text-base min-h-[44px]"
                     >
                       Key Benefits
@@ -212,6 +204,14 @@ export default function ServicesSection() {
                         ))}
                       </motion.div>
                     )}
+                    <Link
+                      to="/contact#project-enquiry"
+                      aria-label={`Enquire about ${service.title}`}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-indigo-700 hover:underline"
+                    >
+                      Discuss your project
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
                   </div>
                 </CardContent>
               </Card>
@@ -220,37 +220,39 @@ export default function ServicesSection() {
         </motion.div>
 
         {/* CTA Section */}
-{/* CTA Section */}
-<motion.div
-  variants={fadeInUp}
-  initial="initial"
-  whileInView="animate"
-  viewport={{ once: true }}
-  className="flex justify-center items-center text-center mt-12 sm:mt-16"
->
-  <Card className="max-w-2xl w-full mx-auto bg-gradient-to-r from-primary/5 to-secondary/5 border-primary/20">
-    <CardContent className="p-6 sm:p-8">
-      <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">
-        Ready to Get Started?
-      </h3>
-      <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6">
-        Let's discuss how we can help transform your business with our digital solutions.
-      </p>
-      <div className="flex justify-center">
-        <Button
-          size="default"
-          data-cal-namespace="30min"
-          data-cal-link="melmaatech/30min"
-          data-cal-config='{"layout":"month_view"}'
-          className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 min-h-[44px] px-6 py-3"
+        <motion.div
+          variants={fadeInUp}
+          initial={false}
+          whileInView="animate"
+          viewport={{ once: true }}
+          className="flex justify-center items-center text-center mt-12 sm:mt-16"
         >
-          Start Your Project
-          <ArrowRight className="w-4 h-4 ml-2" />
-        </Button>
-      </div>
-    </CardContent>
-  </Card>
-</motion.div>
+          <Card className="max-w-2xl w-full mx-auto bg-gradient-to-r from-primary/5 to-secondary/5 border-primary/20">
+            <CardContent className="p-6 sm:p-8">
+              <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">
+                Ready to Get Started?
+              </h3>
+              <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6">
+                Meet with our team to discuss your timeline, budget and technical requirements.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button
+                  size="default"
+                  data-cal-namespace="30min"
+                  data-cal-link="melmaatech/30min"
+                  data-cal-config='{"layout":"month_view"}'
+                  className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 min-h-[44px] px-6 py-3"
+                >
+                  Schedule a meeting
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+                <Button variant="outline" size="default" className="min-h-[44px] px-6 py-3 border-primary/30" asChild>
+                  <Link to="/contact#project-enquiry">Send a project enquiry</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
       </div>
     </section>

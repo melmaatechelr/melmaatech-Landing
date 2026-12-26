@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import type * as z from 'zod';
+import { applicationSchema, type Draft } from "@/lib/enquiries";
+import EnquiryReview from "@/components/EnquiryReview";
 import Header from '../components/layout/Header';
 import Footer from '../components/Footer';
-import { applyPageMetadata } from '@/lib/seo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from "@/components/ui/form";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { 
@@ -34,20 +36,11 @@ import {
   Calendar,
   Award,
   Target,
-  Lightbulb
+  Lightbulb,
+  Home,
+  ChevronRight
 } from "lucide-react";
 import { fadeInUp, staggerContainer } from "@/lib/animations";
-import { toast } from "@/lib/toast";
-
-const applicationSchema = z.object({
-  fullName: z.string().min(2, "Full name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  phone: z.string().min(10, "Phone number must be at least 10 digits"),
-  position: z.string().min(1, "Please select a position"),
-  experience: z.string().min(1, "Please select your experience level"),
-  coverLetter: z.string().min(50, "Cover letter must be at least 50 characters"),
-  portfolio: z.string().url("Please enter a valid portfolio URL").optional().or(z.literal("")),
-});
 
 type ApplicationFormData = z.infer<typeof applicationSchema>;
 
@@ -231,12 +224,8 @@ const benefits = [
 ];
 
 const Careers = () => {
-  useEffect(() => applyPageMetadata({
-    title: "Career Opportunities at Melmaa Tech | Careers",
-    description: "View current role listings and career information from Melmaa Tech. Contact the team to confirm openings and application details.",
-    canonical: "https://www.melmaa.tech/careers",
-  }), []);
 
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [selectedJob, setSelectedJob] = useState<number | null>(null);
   const form = useForm<ApplicationFormData>({
     resolver: zodResolver(applicationSchema),
@@ -252,9 +241,7 @@ const Careers = () => {
   });
 
   const onSubmit = (data: ApplicationFormData) => {
-    const email = new URL("mailto:support@melmaa.com");
-    email.searchParams.set("subject", `Career application: ${data.position}`);
-    email.searchParams.set("body", [
+    const body = [
       `Name: ${data.fullName}`,
       `Email: ${data.email}`,
       `Phone: ${data.phone}`,
@@ -263,26 +250,30 @@ const Careers = () => {
       `Portfolio: ${data.portfolio || "Not provided"}`,
       "",
       "Cover letter:",
-      data.coverLetter || "Not provided",
-      "",
-      "Please attach your resume before sending.",
-    ].join("\n"));
-    window.location.href = email.toString();
-    toast.info("Review the application in your email app, attach your resume, and send it to complete your application.");
+      data.coverLetter,
+    ].join("\n");
+    setDraft({ kind: "application", email: data.email, subject: "Career application – " + data.position, body });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
+    <div className="min-h-screen flagship-page bg-gradient-to-br from-slate-50 via-white to-blue-50">
       <Header />
-      <main id="main-content" tabIndex={-1} className="flagship-page">
+      <main id="main-content" tabIndex={-1}>
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 relative overflow-hidden">
+      <section className="pt-28 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
         <div className="container mx-auto px-4 relative z-10">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-500 mb-8 flex-wrap">
+            <Link to="/" className="flex items-center gap-1 hover:text-primary transition-colors">
+              <Home className="w-3.5 h-3.5" aria-hidden="true" />Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
+            <span aria-current="page" className="text-gray-800 font-medium">Careers</span>
+          </nav>
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             animate="animate"
             className="text-center max-w-4xl mx-auto"
           >
@@ -320,7 +311,7 @@ const Careers = () => {
         <div className="container mx-auto px-4">
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             whileInView="animate"
             viewport={{ once: true }}
             className="text-center mb-16"
@@ -341,7 +332,7 @@ const Careers = () => {
 
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             whileInView="animate"
             viewport={{ once: true }}
             className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
@@ -375,7 +366,7 @@ const Careers = () => {
         <div className="container mx-auto px-4">
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             whileInView="animate"
             viewport={{ once: true }}
             className="text-center mb-16"
@@ -396,7 +387,7 @@ const Careers = () => {
 
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             whileInView="animate"
             viewport={{ once: true }}
             className="space-y-6"
@@ -462,6 +453,8 @@ const Careers = () => {
                       
                       <div className="flex flex-col gap-3 lg:min-w-[200px]">
                         <Button
+                          aria-expanded={selectedJob === job.id}
+                          aria-label={`${selectedJob === job.id ? "Hide" : "View"} details for ${job.title}`}
                           onClick={() => setSelectedJob(selectedJob === job.id ? null : job.id)}
                           variant="outline"
                           className="w-full border-primary/20 hover:bg-primary/5"
@@ -469,11 +462,14 @@ const Careers = () => {
                           {selectedJob === job.id ? "Hide Details" : "View Details"}
                         </Button>
                         <Button
+                          aria-label={`Apply now for ${job.title}`}
                           onClick={() => {
-                            form.setValue("position", job.title);
+                            setDraft(null);
+                            form.setValue("position", job.title, { shouldValidate: true });
                             const element = document.getElementById("application-form");
                             if (element) {
-                              element.scrollIntoView({ behavior: "smooth" });
+                              element.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+                              element.focus({ preventScroll: true });
                             }
                           }}
                           className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
@@ -532,11 +528,11 @@ const Careers = () => {
       </section>
 
       {/* Application Form */}
-      <section id="application-form" className="py-20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <section id="application-form" tabIndex={-1} aria-label="Job application" className="py-20 bg-gradient-to-br from-primary/5 to-secondary/5">
         <div className="container mx-auto px-4">
           <motion.div
             variants={staggerContainer}
-            initial="initial"
+            initial={false}
             whileInView="animate"
             viewport={{ once: true }}
             className="max-w-2xl mx-auto"
@@ -547,15 +543,15 @@ const Careers = () => {
             >
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Apply Now</h2>
               <p className="text-xl text-muted-foreground">
-                Ready to join our team? Fill out the application form below and we'll get back to you soon.
+                Prepare your application here, then attach your resume and send it from your email app.
               </p>
             </motion.div>
 
             <motion.div variants={fadeInUp}>
               <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-sm">
-                <CardContent className="p-8">
+                <CardContent className="p-5 sm:p-8">
                   <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <form method="post" onSubmit={form.handleSubmit(onSubmit)} onChange={() => setDraft(null)} className="space-y-6">
                       <div className="grid md:grid-cols-2 gap-6">
                         <FormField
                           control={form.control}
@@ -564,7 +560,7 @@ const Careers = () => {
                             <FormItem>
                               <FormLabel className="text-base font-semibold">Full Name *</FormLabel>
                               <FormControl>
-                                <Input placeholder="John Doe" {...field} className="h-12 text-base" />
+                                <Input autoComplete="name" placeholder="John Doe" {...field} className="h-12 text-base" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -578,7 +574,7 @@ const Careers = () => {
                             <FormItem>
                               <FormLabel className="text-base font-semibold">Email Address *</FormLabel>
                               <FormControl>
-                                <Input type="email" placeholder="john@example.com" {...field} className="h-12 text-base" />
+                                <Input autoComplete="email" type="email" placeholder="john@example.com" {...field} className="h-12 text-base" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -594,7 +590,7 @@ const Careers = () => {
                             <FormItem>
                               <FormLabel className="text-base font-semibold">Phone Number *</FormLabel>
                               <FormControl>
-                                <Input placeholder="+91 9876543210" {...field} className="h-12 text-base" />
+                                <Input type="tel" autoComplete="tel" placeholder="+91 9876543210" {...field} className="h-12 text-base" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -656,17 +652,32 @@ const Careers = () => {
                       />
 
                    
+                      <FormField
+                        control={form.control}
+                        name="coverLetter"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-base font-semibold">Cover Letter *</FormLabel>
+                            <FormControl>
+                              <Textarea {...field} rows={6} maxLength={3000} className="text-base"
+                                placeholder="Tell us why you’re interested and describe a relevant project." />
+                            </FormControl>
+                            <FormDescription>50–3,000 characters</FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                       <div className="flex items-center gap-4 p-6 bg-muted/30 rounded-xl border border-muted">
                         <Upload className="w-6 h-6 text-primary" />
                         <div className="flex-1">
-                          <p className="text-base font-medium">Resume Upload</p>
-                          <p className="text-sm text-muted-foreground">Please email your resume to support@melmaa.com along with your application</p>
+                          <p className="text-base font-medium">Resume attachment</p>
+                          <p className="text-sm text-muted-foreground">Attach your resume when you send the email to support@melmaa.com.</p>
                         </div>
                       </div>
 
-                      <Button type="submit" className="w-full h-14 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-lg font-semibold">
-                        <Send className="w-5 h-5 mr-3" />Continue in Email
-                      </Button>
+                      {draft ? <EnquiryReview draft={draft} /> : <Button type="submit" className="w-full h-14 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-lg font-semibold">
+                        <Send className="w-5 h-5 mr-3" />Review application
+                      </Button>}
                     </form>
                   </Form>
                 </CardContent>

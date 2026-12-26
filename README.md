@@ -1,4 +1,10 @@
-# Welcome to your Lovable project
+# Melmaa Tech
+
+Run `npm ci` with a supported Node.js version (20.19+ or 22.13+), then `npm run dev` for development. Run `npm run check` for linting, type checking, the production build and regression tests. Use `npm run preview` to inspect the generated site.
+
+See [Enquiries and job applications](docs/ENQUIRIES.md) for email fallback, optional server delivery and image maintenance.
+
+## Original Lovable setup
 
 ## Project info
 

@@ -1,8 +1,11 @@
+import { pages, schemaIds, origin } from "./site";
+
 export type PageMetadata = {
   title: string;
   description: string;
   canonical: string;
   image?: string;
+  imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
   type?: string;
@@ -50,14 +53,16 @@ export function applyPageMetadata(metadata: PageMetadata): () => void {
   setMeta("og:url", metadata.canonical, "property");
   setMeta("og:type", metadata.type ?? "website", "property");
   setMeta("og:site_name", "Melmaa Tech", "property");
-  setMeta("og:image", metadata.image ?? "https://www.melmaa.tech/assets/live-og.png", "property");
-  setMeta("og:image:alt", metadata.title, "property");
+  setMeta("og:image", metadata.image ?? origin + "/assets/melmaa-social.png", "property");
+  setMeta("og:image:alt", metadata.imageAlt ?? metadata.title, "property");
   setMeta("og:image:width", String(metadata.imageWidth ?? 1200), "property");
   setMeta("og:image:height", String(metadata.imageHeight ?? 630), "property");
+  setMeta("og:locale", "en_IN", "property");
   setMeta("twitter:card", "summary_large_image", "name");
   setMeta("twitter:title", metadata.title, "name");
   setMeta("twitter:description", metadata.description, "name");
-  setMeta("twitter:image", metadata.image ?? "https://www.melmaa.tech/assets/live-og.png", "name");
+  setMeta("twitter:image:alt", metadata.imageAlt ?? metadata.title, "name");
+  setMeta("twitter:image", metadata.image ?? origin + "/assets/melmaa-social.png", "name");
 
   return () => {
     document.title = previousTitle;
@@ -84,4 +89,16 @@ export function applyStructuredData(id: string, data: Record<string, unknown>): 
   script.textContent = JSON.stringify(data);
   if (!script.isConnected) document.head.appendChild(script);
   return () => script.remove();
+}
+
+
+export function applyRouteMetadata(pathname: string) {
+  const page = pages.find(item => item.path === (pathname.replace(/\/$/, "") || "/"));
+  if (!page) return;
+  const restore = applyPageMetadata({ ...page, canonical: origin + page.path });
+  const remove = page.schemas.map(schema => applyStructuredData(schemaIds[String(schema["@type"])], schema));
+  return () => {
+    remove.forEach(cleanup => cleanup());
+    restore();
+  };
 }

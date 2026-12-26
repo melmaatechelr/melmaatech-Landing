@@ -2,31 +2,89 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/trainings/industrial-training-november-2027",
-      "has": [{ "type": "host", "value": "melmaa.tech" }],
-      "destination": "https://www.melmaa.tech/trainings/industrial-training-november-2026",
+      "source": "/trainings/industrial-training-november-2026",
+      "destination": "https://www.melmaatech.in/trainings/industrial-training-may-2027",
       "permanent": true
     },
     {
       "source": "/trainings/industrial-training-november-2027",
-      "destination": "/trainings/industrial-training-november-2026",
+      "destination": "https://www.melmaatech.in/trainings/industrial-training-may-2027",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "melmaa.tech" }],
-      "destination": "https://www.melmaa.tech/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "melmaatech.in"
+        }
+      ],
+      "destination": "https://www.melmaatech.in/:path*",
       "permanent": true
     }
   ],
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/careers", "destination": "/careers/index.html" },
-    { "source": "/contact", "destination": "/contact/index.html" },
-    { "source": "/trainings", "destination": "/trainings/index.html" },
     {
-      "source": "/trainings/industrial-training-november-2026",
-      "destination": "/trainings/industrial-training-november-2026/index.html"
+      "source": "/careers",
+      "destination": "/careers/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/platforms",
+      "destination": "/platforms/index.html"
+    },
+    {
+      "source": "/trainings",
+      "destination": "/trainings/index.html"
+    },
+    {
+      "source": "/trainings/industrial-training-may-2027",
+      "destination": "/trainings/industrial-training-may-2027/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(sitemap.xml|robots.txt|site.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
     }
   ]
 }
