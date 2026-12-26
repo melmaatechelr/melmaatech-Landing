@@ -76,6 +76,12 @@ function runValidate() {
     const htmlWithoutNoscript = html.replace(/<noscript>[\s\S]*?<\/noscript>/gi, "");
     const h1Count = (html.match(/<h1\b/gi) ?? []).length;
     const opacityZeroCount = (htmlWithoutNoscript.match(/opacity:\s*0(?:\D|$)/g) ?? []).length;
+    const headings = [...htmlWithoutNoscript.matchAll(/<(h[1-6])\b[^>]*>/gi)].map((m) => Number(m[1][1]));
+    for (let i = 1; i < headings.length; i++) {
+      if (headings[i] - headings[i - 1] > 1) {
+        warn("validate", `${page.path}: heading hierarchy skip h${headings[i - 1]} -> h${headings[i]}`);
+      }
+    }
 
     if (!title) fail("validate", `${page.path}: missing <title>`);
     else if (titles.has(title)) fail("validate", `${page.path}: duplicate title with ${titles.get(title)}: "${title}"`);

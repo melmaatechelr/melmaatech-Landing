@@ -78,7 +78,25 @@
       ]
     },
     {
-      "source": "/(sitemap.xml|robots.txt|site.webmanifest)",
+      "source": "/assets/(.*)\\.(png|PNG|jpg|jpeg|webp|svg|ico)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(sitemap.xml|robots.txt|site.webmanifest|browserconfig.xml)",
       "headers": [
         {
           "key": "Cache-Control",

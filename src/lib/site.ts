@@ -56,7 +56,7 @@ export const business = {
     ],
   },
   sameAs: [
-    "https://in.linkedin.com/company/melmaa-tech",
+    "https://in.linkedin.com/company/melmaatech",
     "https://www.instagram.com/melmaatech",
   ],
   servicesSummary: [

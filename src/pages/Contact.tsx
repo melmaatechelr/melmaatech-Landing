@@ -254,9 +254,9 @@ const Contact = () => {
                       <method.icon className="w-8 h-8 text-white" />
                     </div>
                     
-                    <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
+                    <h2 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
                       {method.title}
-                    </h3>
+                    </h2>
                     
                     <p className="font-semibold text-foreground mb-2 text-sm">
                       {method.details}
